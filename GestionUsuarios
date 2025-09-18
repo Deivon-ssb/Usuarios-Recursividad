@@ -1,0 +1,143 @@
+import java.text.Collator;
+import java.util.Locale;
+import java.util.Scanner;
+
+public class GestionUsuarios {
+    public static final int MAX_USUARIOS = 10;
+    public static String[] nombres = new String[MAX_USUARIOS];
+    public static float[] salarios = new float[MAX_USUARIOS];
+    static int contador = 0; // número de usuarios actuales
+
+    // Collator para respetar el orden alfabético en español
+    static Collator comparador = Collator.getInstance(new Locale("es", "ES"));
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        int opcion;
+
+        do {
+            System.out.println("\n=== MENÚ PRINCIPAL ===");
+            System.out.println("1. Registrar usuario");
+            System.out.println("2. Eliminar usuario por posición");
+            System.out.println("3. Mostrar lista de usuarios");
+            System.out.println("4. Salir");
+            System.out.print("Seleccione una opción: ");
+            opcion = input.nextInt();
+            input.nextLine();
+
+            switch (opcion) {
+                case 1:
+                    if (contador < MAX_USUARIOS) {
+                        System.out.print("Ingrese el nombre: ");
+                        String nombreU = input.nextLine();
+                        System.out.print("Ingrese el salario: ");
+                        float sueldoU = input.nextFloat();
+                        input.nextLine();
+                        insertarUsuarioOrdenado(nombreU, sueldoU);
+                    } else {
+                        System.out.println("⚠ Capacidad máxima alcanzada.");
+                    }
+                    break;
+
+                case 2:
+                    System.out.print("Ingrese el índice a eliminar: ");
+                    int pos = input.nextInt();
+                    input.nextLine();
+                    int resultado = eliminarUsuario(pos);
+                    if (resultado == 1) {
+                        System.out.println("✅ Usuario eliminado.");
+                    } else {
+                        System.out.println("⚠ Índice fuera de rango.");
+                    }
+                    break;
+
+                case 3:
+                    mostrarUsuarios();
+                    break;
+
+                case 4:
+                    System.out.println("👋 Cerrando el programa...");
+                    break;
+
+                default:
+                    System.out.println("⚠ Opción no válida.");
+            }
+
+        } while (opcion != 4);
+
+        input.close();
+    }
+
+    // Agregar usuario manteniendo orden alfabético
+    public static int insertarUsuarioOrdenado(String nuevoNombre, float nuevoSalario) {
+        if (contador >= MAX_USUARIOS) {
+            return 0; // no hay espacio disponible
+        }
+
+        int pos = contador;
+
+        // localizar la posición correcta según orden alfabético
+        for (int i = 0; i < contador; i++) {
+            if (comparador.compare(nuevoNombre, nombres[i]) < 0) {
+                pos = i;
+                break;
+            }
+        }
+
+        // desplazar hacia la derecha desde "pos"
+        moverDerechaRecursivo(contador, pos);
+
+        // insertar en la posición encontrada
+        nombres[pos] = nuevoNombre;
+        salarios[pos] = nuevoSalario;
+        contador++;
+
+        return 1;
+    }
+
+    // Desplazar elementos a la derecha con recursividad
+    private static void moverDerechaRecursivo(int actual, int limite) {
+        if (actual <= limite) return;
+        nombres[actual] = nombres[actual - 1];
+        salarios[actual] = salarios[actual - 1];
+        moverDerechaRecursivo(actual - 1, limite);
+    }
+
+    // Eliminar usuario con recursividad
+    public static int eliminarUsuario(int indice) {
+        if ((indice >= 0) && (indice < contador)) {
+            moverIzquierdaRecursivo(indice);
+            nombres[contador - 1] = null;
+            salarios[contador - 1] = 0;
+            contador--;
+            return 1;
+        } else {
+            return -1; // índice no válido
+        }
+    }
+
+    // Desplazar elementos a la izquierda con recursividad
+    private static void moverIzquierdaRecursivo(int indice) {
+        if (indice >= contador - 1) return;
+        nombres[indice] = nombres[indice + 1];
+        salarios[indice] = salarios[indice + 1];
+        moverIzquierdaRecursivo(indice + 1);
+    }
+
+    // Imprimir todos los usuarios
+    public static void mostrarUsuarios() {
+        if (contador == 0) {
+            System.out.println("⚠ No hay usuarios registrados.");
+        } else {
+            System.out.println("\n--- Usuarios registrados ---");
+            imprimirRecursivo(0);
+        }
+    }
+
+    // Recorrido recursivo para imprimir
+    private static void imprimirRecursivo(int indice) {
+        if (indice >= contador) return;
+        System.out.println(indice + " → " + nombres[indice] + " | $" + salarios[indice]);
+        imprimirRecursivo(indice + 1);
+    }
+}
